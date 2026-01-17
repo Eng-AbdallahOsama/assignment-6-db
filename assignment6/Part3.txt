@@ -1,0 +1,151 @@
+1.
+
+CREATE TABLE Suppliers (
+    SupplierID INT AUTO_INCREMENT PRIMARY KEY,
+    SupplierName TEXT,
+    ContactNumber TEXT
+);
+
+CREATE TABLE Products (
+    ProductID INT AUTO_INCREMENT PRIMARY KEY,
+    ProductName TEXT,
+    Price DECIMAL(10, 2),
+    StockQuantity INT,
+    SupplierID INT,
+    FOREIGN KEY (SupplierID) REFERENCES Suppliers(SupplierID)
+);
+
+CREATE TABLE Sales (
+    SaleID INT AUTO_INCREMENT PRIMARY KEY,
+    ProductID INT,
+    QuantitySold INT,
+    SaleDate DATE,
+    FOREIGN KEY (ProductID) REFERENCES Products(ProductID)
+);
+
+
+2. Add a column “Category” to the Products table
+
+ALTER TABLE Products ADD COLUMN Category VARCHAR(255);
+
+
+3. Remove the “Category” column from Products
+
+ALTER TABLE Products DROP COLUMN Category;
+
+
+4. Change “ContactNumber” column in Suppliers to VARCHAR(15)
+
+ALTER TABLE Suppliers MODIFY COLUMN ContactNumber VARCHAR(15);
+
+
+
+
+5. Add a NOT NULL constraint to ProductName
+
+ALTER TABLE Products MODIFY COLUMN ProductName VARCHAR(30) NOT NULL;
+
+
+
+
+6. Perform Basic Inserts
+
+a. Add a supplier
+
+INSERT INTO Suppliers (SupplierName, ContactNumber) VALUES ('FreshFoods', '01001234567');
+
+
+
+b. Insert the three products
+
+INSERT INTO Products (ProductName, Price, StockQuantity, SupplierID) 
+VALUES 
+('Milk', 15.00, 50, (SELECT SupplierID FROM Suppliers WHERE SupplierName = 'FreshFoods')),
+('Bread', 10.00, 30, (SELECT SupplierID FROM Suppliers WHERE SupplierName = 'FreshFoods')),
+('Eggs', 20.00, 40, (SELECT SupplierID FROM Suppliers WHERE SupplierName = 'FreshFoods'));
+
+
+
+
+c. Add a record for the sale
+
+INSERT INTO Sales (ProductID, QuantitySold, SaleDate) 
+VALUES ((SELECT ProductID FROM Products WHERE ProductName = 'Milk'), 2, '2025-05-20');
+
+
+
+
+7. Update the price of 'Bread' to 25.00
+
+UPDATE Products SET Price = 25.00 WHERE ProductName = 'Bread';
+
+
+
+
+8. Delete the product 'Eggs'
+
+DELETE FROM Products WHERE ProductName = 'Eggs';
+
+
+
+9. Retrieve the total quantity sold for each product
+
+SELECT p.ProductName, SUM(s.QuantitySold) AS TotalSold 
+FROM Sales s
+JOIN Products p ON s.ProductID = p.ProductID
+GROUP BY p.ProductName;
+
+
+
+10. Get the product with the highest stock
+
+SELECT * FROM Products ORDER BY StockQuantity DESC LIMIT 1;
+
+
+
+
+11. Find suppliers with names starting with 'F'
+
+SELECT * FROM Suppliers WHERE SupplierName LIKE 'F%';
+
+
+
+
+12. Show all products that have never been sold
+
+SELECT * FROM Products 
+WHERE ProductID NOT IN (SELECT DISTINCT ProductID FROM Sales);
+
+
+
+
+13. Get all sales along with product name and sale date
+
+SELECT s.SaleID, p.ProductName, s.SaleDate 
+FROM Sales s
+JOIN Products p ON s.ProductID = p.ProductID;
+
+
+
+
+
+14. Create a user “store_manager” and give permissions
+
+CREATE USER 'store_manager'@'localhost' IDENTIFIED BY 'password123';
+GRANT SELECT, INSERT, UPDATE ON Retail_DATABASE TO 'store_manager'@'localhost';
+
+
+
+
+
+15. Revoke UPDATE permission from “store_manager”
+
+REVOKE UPDATE ON your_database_name.* FROM 'store_manager'@'localhost';
+
+
+
+
+
+16. Grant DELETE permission to “store_manager” only on the Sales table
+
+GRANT DELETE ON your_database_name.Sales TO 'store_manager'@'localhost';
